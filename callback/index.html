@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1pmR6GG7R1emq7q6jHoKr7ifb9jCem/B6OFFWoJUepI='; base-uri 'none'; form-action 'none'">
+  <title>Zurück zu Atlas · Gedankenflug</title>
+</head>
+<body>
+  <main>
+    <h1>Zurück zu Atlas</h1>
+    <p>Atlas muss auf demselben Rechner geöffnet sein. Falls die Rückleitung ausbleibt, starte die Kontoverknüpfung erneut in Atlas.</p>
+    <noscript><p>Die lokale Rückleitung benötigt JavaScript für diese Seite.</p></noscript>
+  </main>
+  <script>
+(() => {
+  "use strict";
+  if (location.protocol !== "https:") return;
+  const incoming = new URLSearchParams(location.search);
+  const state = incoming.getAll("state");
+  const code = incoming.getAll("code");
+  const errors = incoming.getAll("error");
+  if (state.length !== 1 || !/^atlas-web\.[A-Za-z0-9_-]{43}$/.test(state[0])) return;
+
+  const back = new URL("http://127.0.0.1:43183/callback/");
+  back.searchParams.set("state", state[0]);
+  if (code.length === 1 && errors.length === 0 && /^[\x21-\x7e]{1,4096}$/.test(code[0])) {
+    back.searchParams.set("code", code[0]);
+  } else if (errors.length === 1 && code.length === 0) {
+    back.searchParams.set("error", "access_denied");
+  } else {
+    return;
+  }
+  location.replace(back.href);
+})();
+  </script>
+</body>
+</html>
